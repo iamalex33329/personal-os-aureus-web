@@ -1,0 +1,80 @@
+:root {
+  --motion-fast: 140ms;
+  --motion-normal: 220ms;
+  --motion-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Animate the view, never the scroll pane or fixed app chrome. */
+.page-view { animation: ledger-view-in var(--motion-normal) ease-out; }
+.page-view .summary-grid,
+.page-view .accounts-grid,
+.page-view .settings-grid,
+.page-view .category-management-grid { animation: ledger-content-in 280ms var(--motion-ease); }
+.bar { transform-origin: bottom; animation: ledger-bar-in 420ms var(--motion-ease); }
+
+button {
+  transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease,
+    border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease,
+    transform var(--motion-fast) var(--motion-ease);
+}
+button:not(:disabled):active { transform: scale(.97); }
+.dialog label > input:not([type="checkbox"]),
+.dialog label > select,
+.settings-form input,
+.auth-form-wrap input,
+.search-input,
+.checkbox-label { transition: border-color var(--motion-fast) ease, background-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease; }
+.dialog .checkbox-label:has(input:checked) { background: #edf3e7; border-color: #9db28e; }
+.category-picker button, .entry-type button, .filter-tabs button { transition-duration: 180ms; }
+.mobile-bottom-nav > button.active > svg { animation: ledger-nav-in 240ms var(--motion-ease); }
+
+/* Presence keeps the modal and its background lock alive throughout dismissal. */
+.dialog {
+  --dialog-enter-y: 10px;
+  --dialog-exit-y: 8px;
+  animation: ledger-dialog-in 240ms var(--motion-ease);
+}
+.dialog::backdrop { animation: ledger-backdrop-in 200ms ease-out; }
+.dialog[data-state="exiting"] { animation: ledger-dialog-out 160ms ease-in forwards; pointer-events: none; }
+.dialog[data-state="exiting"]::backdrop { animation: ledger-backdrop-out 160ms ease-in forwards; }
+.toast { animation: ledger-toast-in 240ms var(--motion-ease); }
+.toast[data-state="exiting"] { animation: ledger-toast-out 160ms ease-in forwards; pointer-events: none; }
+.toast > svg { animation: ledger-confirm-in 320ms var(--motion-ease); }
+.error-message { animation: ledger-view-in 180ms ease-out; }
+.mobile-record[open] .mobile-record-detail { animation: ledger-view-in 180ms ease-out; }
+
+/* Browsers without intrinsic-size transitions keep native details behavior. */
+@supports (interpolate-size: allow-keywords) {
+  .mobile-record { interpolate-size: allow-keywords; }
+  .mobile-record::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size var(--motion-normal) var(--motion-ease), content-visibility var(--motion-normal) allow-discrete;
+  }
+  .mobile-record[open]::details-content { block-size: auto; }
+}
+
+@media (max-width: 760px) {
+  .dialog { --dialog-enter-y: 24px; --dialog-exit-y: 20px; }
+}
+
+@keyframes ledger-view-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ledger-content-in { from { opacity: .5; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes ledger-bar-in { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes ledger-nav-in { from { transform: scale(.9); } to { transform: scale(1); } }
+@keyframes ledger-dialog-in { from { opacity: 0; transform: translateY(var(--dialog-enter-y)); } to { opacity: 1; transform: translateY(0); } }
+@keyframes ledger-dialog-out { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(var(--dialog-exit-y)); } }
+@keyframes ledger-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ledger-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ledger-toast-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes ledger-toast-out { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, 6px); } }
+@keyframes ledger-confirm-in { from { opacity: 0; transform: scale(.75); } to { opacity: 1; transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, .mobile-record::details-content {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  button:not(:disabled):active { transform: none; }
+}
